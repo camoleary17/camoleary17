@@ -76,7 +76,7 @@
 </div>
 
 <p align="center">
-  <picture><img src="assets/tech-ai.svg" alt="Grok Build, Claude, Codex" /></picture>
+  <picture><img src="assets/tech-ai.svg" alt="Grok Build, Grok Bot, Claude, Codex" /></picture>
 </p>
 
 <div align="center">
