@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/cameronoleary"><img src="https://img.shields.io/badge/LinkedIn-cameronoleary-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://github.com/camoleary17"><img src="https://img.shields.io/badge/GitHub-camoleary17-e6edf3?style=for-the-badge&logo=github&logoColor=0d1117" alt="GitHub" /></a>
-  <!-- Add a website badge only when you have a real URL:
-  <a href="YOUR_URL"><img src="https://img.shields.io/badge/Website-YOUR_URL-FF7A3A?style=for-the-badge" alt="Website" /></a>
-  -->
+  <a href="https://www.linkedin.com/in/cameronoleary"><img src="assets/social-linkedin.svg" width="44" height="44" alt="LinkedIn" /></a>&nbsp;
+  <a href="https://github.com/camoleary17"><img src="assets/social-github.svg" width="44" height="44" alt="GitHub" /></a>&nbsp;
+  <a href="https://x.com/camcrimps"><img src="assets/social-x.svg" width="44" height="44" alt="X" /></a>&nbsp;
+  <a href="https://www.instagram.com/crimpy.cam/"><img src="assets/social-instagram.svg" width="44" height="44" alt="Instagram" /></a>&nbsp;
+  <a href="mailto:cameron.oleary17@gmail.com"><img src="assets/social-email.svg" width="44" height="44" alt="Email" /></a>&nbsp;
 </p>
 
 <div align="center">
@@ -151,12 +151,11 @@
 </div>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/cameronoleary"><img src="https://img.shields.io/badge/LinkedIn-cameronoleary-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://github.com/camoleary17"><img src="https://img.shields.io/badge/GitHub-camoleary17-e6edf3?style=for-the-badge&logo=github&logoColor=0d1117" alt="GitHub" /></a>
-  <!-- Add these only when they're real, no placeholder email or site:
-  <a href="YOUR_URL"><img src="https://img.shields.io/badge/Website-YOUR_URL-FF7A3A?style=for-the-badge" alt="Website" /></a>
-  <a href="mailto:YOUR_EMAIL"><img src="https://img.shields.io/badge/Email-YOUR_EMAIL-FF7A3A?style=for-the-badge" alt="Email" /></a>
-  -->
+  <a href="https://www.linkedin.com/in/cameronoleary"><img src="assets/social-linkedin.svg" width="44" height="44" alt="LinkedIn" /></a>&nbsp;
+  <a href="https://github.com/camoleary17"><img src="assets/social-github.svg" width="44" height="44" alt="GitHub" /></a>&nbsp;
+  <a href="https://x.com/camcrimps"><img src="assets/social-x.svg" width="44" height="44" alt="X" /></a>&nbsp;
+  <a href="https://www.instagram.com/crimpy.cam/"><img src="assets/social-instagram.svg" width="44" height="44" alt="Instagram" /></a>&nbsp;
+  <a href="mailto:cameron.oleary17@gmail.com"><img src="assets/social-email.svg" width="44" height="44" alt="Email" /></a>&nbsp;
 </p>
 
 <div align="center">
