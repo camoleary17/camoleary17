@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/banner.png" width="100%" alt="Cameron O'Leary, Operations / Sports Tech / Bay Area. Pixel-art El Capitan at dusk with the Horsetail firefall glowing down its face. Cameron waves from the meadow on the left; Dusty the gecko, Kip the goat, Craggy the boulder and Momo the monkey stand on the right, facing him." />
+  <picture><img src="assets/banner.png" width="100%" alt="Cameron O'Leary, Operations / Sports Tech / Bay Area. Pixel-art El Capitan at dusk with the Horsetail firefall glowing down its face. Cameron waves from the meadow on the left; Dusty the gecko, Kip the goat, Craggy the boulder and Momo the monkey stand on the right, facing him." /></picture>
 </div>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=14&duration=3500&pause=900&color=FF7A3A&center=true&vCenter=true&width=620&height=40&lines=Hi%2C+I%27m+Cameron+O%27Leary;Welcome+to+my+corner+of+GitHub" alt="Hi, I'm Cameron O'Leary" />
+  <picture><img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=14&duration=3500&pause=900&color=FF7A3A&center=true&vCenter=true&width=620&height=40&lines=Hi%2C+I%27m+Cameron+O%27Leary;Welcome+to+my+corner+of+GitHub" alt="Hi, I'm Cameron O'Leary" /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-connect.png" width="100%" alt="Let's Connect" />
+  <picture><img src="assets/header-connect.png" width="100%" alt="Let's Connect" /></picture>
 </div>
 
 <p align="center">
@@ -18,25 +18,25 @@
 </p>
 
 <p align="center">
-  <img src="assets/open-to.png" width="100%" alt="Open to operations and sports-tech roles where I can keep building technical skills. Bay Area. Say hi, links up top." />
+  <picture><img src="assets/open-to.png" width="100%" alt="Open to operations and sports-tech roles where I can keep building technical skills. Bay Area. Say hi, links up top." /></picture>
 </p>
 
 <p align="center">
-  <img src="assets/card-about.png" width="49%" alt="About: Recreation Facility and Youth Team Director at The Peak of Fremont, Bay Area. Climber at heart, moving into operations and sports tech." />
-  <img src="assets/card-bridge.png" width="49%" alt="From the floor to the code. On the floor: facility operations, youth programs, team leadership. In the editor: Git workflows, Python and embedded C." />
+  <picture><img src="assets/card-about.png" width="49%" alt="About: Recreation Facility and Youth Team Director at The Peak of Fremont, Bay Area. Climber at heart, moving into operations and sports tech." /></picture>
+  <picture><img src="assets/card-bridge.png" width="49%" alt="From the floor to the code. On the floor: facility operations, youth programs, team leadership. In the editor: Git workflows, Python and embedded C." /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-stats.png" width="100%" alt="GitHub Stats" />
+  <picture><img src="assets/header-stats.png" width="100%" alt="GitHub Stats" /></picture>
 </div>
 
 <p align="center">
-  <img src="https://github-stats-extended.vercel.app/api?username=camoleary17&show_icons=true&hide_rank=true&hide=stars,issues,contribs&line_height=32&theme=radical&disable_animations=true" width="47%" align="middle" alt="GitHub stats" />
-  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=camoleary17&layout=compact&theme=radical&disable_animations=true" width="35%" align="middle" alt="Top languages" />
+  <picture><img src="https://github-stats-extended.vercel.app/api?username=camoleary17&show_icons=true&hide_rank=true&hide=stars,issues,contribs&line_height=32&theme=radical&disable_animations=true" width="47%" align="middle" alt="GitHub stats" /></picture>
+  <picture><img src="https://github-stats-extended.vercel.app/api/top-langs/?username=camoleary17&layout=compact&theme=radical&disable_animations=true" width="35%" align="middle" alt="Top languages" /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-activity.png" width="100%" alt="Contribution Activity" />
+  <picture><img src="assets/header-activity.png" width="100%" alt="Contribution Activity" /></picture>
 </div>
 
 <p align="center">
@@ -56,37 +56,37 @@
 </p>
 
 <div align="center">
-  <img src="assets/header-learning.png" width="100%" alt="Currently Learning" />
+  <picture><img src="assets/header-learning.png" width="100%" alt="Currently Learning" /></picture>
 </div>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=11&duration=2600&pause=1200&color=FF7A3A&center=true&vCenter=true&width=700&height=34&lines=Git+%26+GitHub;C+%2F+embedded+%28via+climb-buddy%29;Python" alt="Currently learning: Git and GitHub, C / embedded via climb-buddy, Python." />
+  <picture><img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=11&duration=2600&pause=1200&color=FF7A3A&center=true&vCenter=true&width=700&height=34&lines=Git+%26+GitHub;C+%2F+embedded+%28via+climb-buddy%29;Python" alt="Currently learning: Git and GitHub, C / embedded via climb-buddy, Python." /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-languages.png" width="100%" alt="Languages" />
+  <picture><img src="assets/header-languages.png" width="100%" alt="Languages" /></picture>
 </div>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=c,python,html,matlab&theme=dark" alt="C, Python, HTML, MATLAB" />
+  <picture><img src="https://skillicons.dev/icons?i=c,python,html,matlab&theme=dark" alt="C, Python, HTML, MATLAB" /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-ai.png" width="100%" alt="AI Tools" />
+  <picture><img src="assets/header-ai.png" width="100%" alt="AI Tools" /></picture>
 </div>
 
 <p align="center">
-  <img src="assets/tech-ai.svg" alt="Grok Build, Claude, Codex" />
+  <picture><img src="assets/tech-ai.svg" alt="Grok Build, Claude, Codex" /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/header-web.png" width="100%" alt="Web Dev" />
+  <picture><img src="assets/header-web.png" width="100%" alt="Web Dev" /></picture>
 </div>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=vercel,github,neon,git,vscode,arduino&theme=dark" alt="Vercel, GitHub, Neon, Git, VS Code, Arduino" />
+  <picture><img src="https://skillicons.dev/icons?i=vercel,github,neon,git,vscode,arduino&theme=dark" alt="Vercel, GitHub, Neon, Git, VS Code, Arduino" /></picture>
 </p>
 
 <div align="center">
-  <img src="assets/footer-night.gif" width="100%" alt="Pixel-art Half Dome at night under a full moon and twinkling stars." />
+  <picture><img src="assets/footer-night.gif" width="100%" alt="Pixel-art Half Dome at night under a full moon and twinkling stars." /></picture>
 </div>
