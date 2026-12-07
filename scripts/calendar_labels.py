@@ -35,7 +35,8 @@ def process(path, end, color):
     if 'id="cal-labels"' in s:
         return "already labelled"
     m = re.search(r"<svg\b[^>]*>", s)
-    cells = re.findall(r'<rect class="c(?: c\d)?" x="(-?[\d.]+)" y="(-?[\d.]+)"', s)
+    # class ids are base36 (c0..c9, ca, cb, ...), so \d would drop the last columns
+    cells = re.findall(r'<rect class="c(?: [0-9a-z]+)?" x="(-?[\d.]+)" y="(-?[\d.]+)"', s)
     if not m or len(cells) < 28:
         return "not a snk grid, skipped"
     xs = sorted({float(x) for x, _ in cells}); ys = sorted({float(y) for _, y in cells})
@@ -81,7 +82,33 @@ def process(path, end, color):
 
     g = ('<g id="cal-labels" shape-rendering="crispEdges">' + "".join(f'<path fill="{c}" d="{p}"/>' for c, p in parts) + squares + "</g>")
     left, topv = xs[0] - 7 - text_w("MON") - 8, top_y - 6
-    vb = (left, topv, right + 8 - left, ly + sq + 6 - topv)
+    # Union of the labels, every cell (css width included), the eaten-cell stack,
+    # and the snake head's whole travel. A tight box clips the last week and
+    # parks the snake just outside the frame.
+    box = [left, topv, right + 8, ly + sq + 6]
+    def include(x0, y0, x1, y1):
+        box[0] = min(box[0], x0); box[1] = min(box[1], y0)
+        box[2] = max(box[2], x1); box[3] = max(box[3], y1)
+    include(xs[0], ys[0], xs[-1] + cell, ys[-1] + cell)
+    style_m = re.search(r"<style>(.*?)</style>", s, re.S)
+    style = style_m.group(1) if style_m else ""
+    trans = [(float(a), float(b)) for a, b in re.findall(r"translate\(([-\d.]+)px,\s*([-\d.]+)px\)", style)]
+    txs = [t[0] for t in trans] or [0.0]
+    tys = [t[1] for t in trans] or [0.0]
+    for attrs in re.findall(r"<rect\b([^>]*)/?>", s):
+        cls_m = re.search(r'class="([^"]+)"', attrs)
+        kind = cls_m.group(1).split()[0] if cls_m else ""
+        def num(name, attrs=attrs):
+            m = re.search(rf'\b{name}="([^"]+)"', attrs)
+            return float(m.group(1)) if m else None
+        x, y = num("x") or 0.0, num("y") or 0.0
+        rw, rh = num("width"), num("height")
+        if kind == "u" and rw and rh:
+            include(x, y, x + rw, y + rh)
+        elif kind == "s" and rw and rh:
+            include(x + min(txs), y + min(tys), x + rw + max(txs), y + rh + max(tys))
+    pad = 16
+    vb = (box[0] - pad, box[1] - pad, box[2] - box[0] + 2 * pad, box[3] - box[1] + 2 * pad)
     tag = re.sub(r'viewBox="[^"]*"', f'viewBox="{vb[0]:g} {vb[1]:g} {vb[2]:g} {vb[3]:g}"', m.group(0), count=1)
     tag = re.sub(r'(?<![-\w])width="[^"]*"', f'width="{vb[2]:g}"', tag, count=1)
     tag = re.sub(r'(?<![-\w])height="[^"]*"', f'height="{vb[3]:g}"', tag, count=1)

@@ -19,4 +19,7 @@ for name in sys.argv[1:]:
     if 'activity' in name:
         crop(name, '0 45 1200 155', 155)
     elif 'snake' in name:
-        crop(name, '-16 -32 880 160', 160)
+        # snk's own viewBox already leaves room for the snake entering from
+        # above and the eaten-cell stack under the grid. Cropping it here
+        # clips both. calendar_labels.py sets the final frame.
+        continue

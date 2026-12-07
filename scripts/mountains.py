@@ -21,7 +21,8 @@ try:
 except ImportError:
     kip_sprites = None
 
-W, H, S = 214, 60, 4           # logical pixels, scale -> 856 x 240 (bottom rows hold the month axis)
+W, H = 214, 60                 # logical layout grid; Kip's path is planned on this
+FINE = 4                       # terrain pixels per logical pixel, matching Kip's sprite pixels (856 x 240)
 WEEKS = 52
 PAGE = (13, 17, 23)
 
@@ -128,22 +129,22 @@ def lerp(a, b, t):
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
 
 class Layer:
-    def __init__(self):
-        self.px = {}
+    def __init__(self, w, h):
+        self.w, self.h, self.px = w, h, {}
     def set(self, x, y, c):
-        if 0 <= x < W and 0 <= y < H:
+        if 0 <= x < self.w and 0 <= y < self.h:
             self.px[(x, y)] = c
     def svg(self, attrs=""):
         by = {}
-        for y in range(H):
+        for y in range(self.h):
             x = 0
-            while x < W:
+            while x < self.w:
                 c = self.px.get((x, y))
                 if c is None:
                     x += 1
                     continue
                 x2 = x
-                while x2 + 1 < W and self.px.get((x2 + 1, y)) == c:
+                while x2 + 1 < self.w and self.px.get((x2 + 1, y)) == c:
                     x2 += 1
                 by.setdefault(c, []).append(f"M{x} {y}h{x2 - x + 1}v1h-{x2 - x + 1}z")
                 x = x2 + 1
@@ -294,7 +295,7 @@ def kip_ticks(segs, off_x):
         x = s["x0"] + (s["x1"] - s["x0"]) * u
         y = s["y0"] + (s["y1"] - s["y0"]) * u - 4 * u * (1 - u) * s["arch"]
         ox = off_x(s["x0"]) + (off_x(s["x1"]) - off_x(s["x0"])) * u
-        pos.append((round((x + ox) * 4) / 4, round((y + 0.35) * 4) / 4))
+        pos.append((x + ox, y + 0.35))
         kd, tl = s["kind"], t - b0
         if kd == "walk":    f = "walk1" if int(t * 4.5) % 2 == 0 else "walk2"
         elif kd == "climb": f = "climb1" if int(t * 3.5) % 2 == 0 else "climb2"
@@ -305,10 +306,13 @@ def kip_ticks(segs, off_x):
         frames.append((f, s["face"]))
     return T, N, pos, frames
 
-def kip_svg(surf, summit_cx):
+def kip_svg(surf, summit_cx, fine=FINE):
     xs, segs, off_x = kip_plan(surf, summit_cx)
     T, N, pos, frames = kip_ticks(segs, off_x)
     kip_svg.info = f"loop {T:.1f}s, {N} ticks"
+    # Positions are planned in logical pixels. The scene is drawn `fine` times
+    # larger, and Kip's frames are already 1 sprite-pixel per scene pixel.
+    pos = [(round((x + 0) * fine), round(y * fine)) for x, y in ((p[0], p[1]) for p in pos)]
     sw, sh = kip_sprites.W, kip_sprites.H
     used = sorted({f for f, _ in frames})
     defs = "".join(f'<image id="k-{f}" href="data:image/png;base64,{kip_sprites.FRAMES[f]}" '
@@ -336,7 +340,7 @@ def kip_svg(surf, summit_cx):
             f'<defs>{defs}</defs>'
             f'<g><animateTransform attributeName="transform" type="translate" calcMode="discrete" '
             f'values="{vals}" dur="{T:.3f}s" repeatCount="indefinite"/>'
-            f'<g transform="scale(.25)">{"".join(uses)}</g></g></g>')
+            f'{"".join(uses)}</g></g>')
 
 
 def week_x(week):
@@ -356,26 +360,32 @@ def month_ticks(end):
 
 def render(weeks, total, end=None, fade=PAGE, seed=7, kip=True):
     rng = random.Random(seed)
-    sky, peaks, front = Layer(), Layer(), Layer()
+    FW, FH = W * FINE, H * FINE
+    sky, peaks, front = Layer(FW, FH), Layer(FW, FH), Layer(FW, FH)
 
-    # sky: banded gradient
-    for y in range(H):
-        t = min(1, y / 42)
-        t = round(t * 14) / 14
+    # sky: finer bands than the old 4px steps, still posterized
+    for y in range(FH):
+        t = min(1, (y / FINE) / 42)
+        t = round(t * 28) / 28
         c = lerp(SKY_TOP, SKY_LOW, t)
-        for x in range(W):
+        for x in range(FW):
             sky.set(x, y, c)
-    # moon with a single soft halo (upper left, like the footer)
-    mx, my, r = 20, 10, 4.4
-    for y in range(H):
-        for x in range(W):
+    # moon, drawn at Kip's pixel size (upper left, like the footer)
+    mx, my, r = 20 * FINE, 10 * FINE, 4.4 * FINE
+    craters = ((mx - 4, my - 2, 3), (mx + 5, my + 3, 2), (mx - 1, my + 6, 2))
+    for y in range(int(my - r - 8), int(my + r + 8)):
+        for x in range(int(mx - r - 8), int(mx + r + 8)):
             d = math.hypot(x - mx, y - my)
             if d <= r:
-                c = MOON_SH if (x - mx) + (y - my) > 3.2 else MOON
+                lit = (x - mx) * 0.6 + (y - my) < r * 0.25
+                c = MOON if lit else MOON_SH
+                for cx, cy, cr in craters:
+                    if math.hypot(x - cx, y - cy) <= cr:
+                        c = MOON_CR
                 sky.set(x, y, c)
-            elif d <= r + 2.2:
-                sky.set(x, y, lerp(sky.px[(x, y)], (180, 200, 235), 0.22))
-    sky.set(18, 9, MOON_CR)
+            elif d <= r + 7:
+                base = sky.px.get((x, y), SKY_TOP)
+                sky.set(x, y, lerp(base, (180, 200, 235), 0.16))
 
     # data peaks
     GROUND_Y = 46
@@ -397,108 +407,146 @@ def render(weeks, total, end=None, fade=PAGE, seed=7, kip=True):
             dome_min = 10**9                    # only one dome
             summit_cx = cx
         peak_list.append((cx, h, sl, sr, dome))
-    top = [None] * W
-    owner = [None] * W
-    for x in range(W):
-        best = -1
+    def peak_at(x):
+        best, own = -1, None
         for p in peak_list:
-            cx, h, sl, sr, dome = p
+            cx, hgt, sl, sr, dome = p
             dx = x - cx
             if dome:   # Half Dome: rounded back, sheer face
-                v = h - (dx * dx) / (h * 0.4) if dx >= 0 else h + dx * 3.4   # sheer face west, like the real one
+                v = hgt - (dx * dx) / (hgt * 0.4) if dx >= 0 else hgt + dx * 3.4
             else:
-                v = h - (-dx * sl if dx < 0 else dx * sr)
+                v = hgt - (-dx * sl if dx < 0 else dx * sr)
             if v > best:
-                best, owner[x] = v, p
-        if best > 0:
-            top[x] = int(round(GROUND_Y - best))
+                best, own = v, p
+        return best, own
+
+    logical_top = [None] * W
     for x in range(W):
-        if top[x] is None:
+        best, _own = peak_at(x)
+        if best > 0:
+            logical_top[x] = int(round(GROUND_Y - best))
+    for fx in range(FW):
+        lx = (fx + 0.5) / FINE
+        best, own = peak_at(lx)
+        if best <= 0 or own is None:
             continue
-        cx, h, sl, sr, dome = owner[x]
-        lit = x <= cx
-        snow_depth = 0 if h < 16 else 1 + int((h - 16) // 8)
-        for y in range(top[x], H):
-            d = y - top[x]
-            if d == 0:
-                c = SNOW_L if (snow_depth and lit) else SNOW_R if snow_depth else ROCK_RIM_L if lit else ROCK_RIM_R
-            elif d <= snow_depth:
+        cx, hgt, _sl, _sr, _dome = own
+        top_y = int(round((GROUND_Y - best) * FINE))
+        lit = lx <= cx
+        snow = 0 if hgt < 16 else int((1 + (hgt - 16) // 8) * FINE)
+        for y in range(max(0, top_y), FH):
+            d = y - top_y
+            if snow and d <= snow:
                 c = SNOW_L if lit else SNOW_R
+            elif d <= 1:
+                c = ROCK_RIM_L if lit else ROCK_RIM_R
             else:
                 c = ROCK_L if lit else ROCK_R
-            peaks.set(x, y, c)
+                # sparse 1px grain, not a diagonal screen
+                if fx % 19 == 0 and y % 5 == 0:
+                    c = tuple(max(0, v - 14) for v in c)
+            peaks.set(fx, y, c)
 
-    # front: a single gentle hill line, a few small pine clusters, ground
+    # front: hill line, detailed pines, ground. All at the fine pixel size.
     ph = rng.uniform(0, 6)
-    hill_top = [int(47 - (1.0 + 1.15 * math.sin(x / 14.0 + ph))) for x in range(W)]
-    for x in range(W):
-        front.set(x, hill_top[x], HILL_RIM)
-        for y in range(hill_top[x] + 1, H):
-            front.set(x, y, HILL if y < hill_top[x] + 3 else HILL_D)
-    # three small pine clusters (left, mid, mid-right), kept clear of a far-right dome
-    def pine(x, hgt):
-        base = hill_top[min(W - 1, max(0, x))] + 1
-        for k in range(hgt):
-            half = 0 if k < 2 else (1 if k < hgt - 1 else 1)
-            y = base - hgt + k
-            for dx in range(-half, half + 1):
-                front.set(x + dx, y, PINE_L if dx < 0 else PINE)
-        front.set(x, base, (20, 32, 50))
-    pine(30, 5); pine(35, 4)
-    pine(86, 5); pine(91, 4); pine(96, 5)
-    pine(140, 4); pine(145, 5)
-    for x in range(W):
-        for y in range(51, H):
-            front.set(x, y, GROUND)
+    def hill_y(lx):
+        return 47 - (1.0 + 1.15 * math.sin(lx / 14.0 + ph))
+    hill_top = [int(round(hill_y(x))) for x in range(W)]
+    for fx in range(FW):
+        top_y = int(round(hill_y((fx + 0.5) / FINE) * FINE))
+        front.set(fx, top_y, HILL_RIM)
+        if fx % 6 == 0:                         # one-pixel grass tips
+            front.set(fx, top_y - 1, HILL_RIM)
+            front.set(fx, top_y - 2, PINE_L)
+        for y in range(top_y + 1, FH):
+            c = HILL if y < top_y + 2 * FINE else HILL_D
+            if (fx + y * 3) % 13 == 0:
+                c = tuple(max(0, v - 8) for v in c)
+            front.set(fx, y, c)
 
-    # walkable surface for Kip: whichever of peak / hill is higher in each column
-    surf = [min(top[x] if top[x] is not None else 99, hill_top[x]) for x in range(W)]
-    if summit_cx is None and peak_list:           # no dome: summit the tallest real peak
+    def pine(lx, hgt):
+        base = int(round(hill_y(lx) * FINE)) + 1
+        cx = int(round(lx * FINE))
+        height = hgt * FINE
+        for k in range(height):
+            half = max(0, int((height - k) * 0.45) - 1)
+            y = base - height + k
+            for dx in range(-half, half + 1):
+                front.set(cx + dx, y, PINE_L if dx <= 0 else PINE)
+        for k in range(FINE):
+            front.set(cx, base + k, (26, 20, 14))
+            front.set(cx + 1, base + k, (16, 12, 8))
+    pine(30, 6); pine(35, 5)
+    pine(86, 6); pine(91, 5); pine(96, 6)
+    pine(140, 5); pine(145, 6)
+    for y in range(51 * FINE, FH):
+        c = (14, 36, 30) if y % 6 == 0 else GROUND
+        for fx in range(FW):
+            front.set(fx, y, c)
+
+    # walkable surface for Kip, in logical pixels, sampled from the fine drawing
+    def first_y(layer, fx):
+        for y in range(FH):
+            if (fx, y) in layer.px:
+                return y
+        return 999
+    surf = []
+    for x in range(W):
+        best = 999
+        for i in range(FINE):
+            fx = x * FINE + i
+            best = min(best, first_y(peaks, fx), first_y(front, fx))
+        surf.append(best / FINE)
+    if summit_cx is None and peak_list:
         tallest = max(peak_list, key=lambda p: p[1])
         if GROUND_Y - tallest[1] < min(hill_top) - 3:
             summit_cx = tallest[0]
 
-    # a handful of stars, kept out of the moon, label and peaks
+    # stars stay small (a pixel or a 3px cross) so they match Kip, not the old 4px blocks
     stars = []
-    for _ in range(200):
+    for _ in range(400):
         sx, sy = rng.randrange(W), rng.randrange(2, 26)
-        if math.hypot(sx - mx, sy - my) < r + 6 or (sx > W - 90 and sy < 10):
+        if math.hypot(sx * FINE - mx, sy * FINE - my) < r + 10 or (sx > W - 90 and sy < 10):
             continue
-        if top[sx] is not None and sy >= top[sx] - 1:
+        if logical_top[sx] is not None and sy >= logical_top[sx] - 1:
             continue
-        if any(abs(sx - a) < 10 and abs(sy - b) < 6 for a, b, _ in stars):
+        if any(abs(sx - a) < 8 and abs(sy - b) < 4 for a, b, _ in stars):
             continue
         stars.append((sx, sy, rng.choice(STAR)))
-        if len(stars) >= 9:
+        if len(stars) >= 16:
             break
 
-    # assemble svg
     hexc = lambda c: f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
     star_static, star_tw = [], []
     for i, (sx, sy, c) in enumerate(stars):
-        if i % 4 == 0:   # two or three twinkle, gently
+        x, y = int(sx * FINE + FINE / 2), int(sy * FINE)
+        bits = [(0, 0)]
+        if i % 3 == 0:
+            bits += [(-1, 0), (1, 0), (0, -1), (0, 1)]
+        rects = "".join(f'<rect x="{x + dx}" y="{y + dy}" width="1" height="1" fill="{hexc(c)}"/>' for dx, dy in bits)
+        if i % 4 == 0:
             dur = 2.8 + (i % 5) * 0.6
-            star_tw.append(f'<rect x="{sx}" y="{sy}" width="1" height="1" fill="{hexc(c)}">'
-                           f'<animate attributeName="opacity" values="1;0.45;1" dur="{dur:.1f}s" begin="-{(i % 7) * 0.5:.1f}s" repeatCount="indefinite"/></rect>')
+            star_tw.append(f'<g><animate attributeName="opacity" values="1;0.45;1" dur="{dur:.1f}s" '
+                           f'begin="-{(i % 7) * 0.5:.1f}s" repeatCount="indefinite"/>{rects}</g>')
         else:
-            star_static.append(f'<rect x="{sx}" y="{sy}" width="1" height="1" fill="{hexc(c)}"/>')
+            star_static.append(rects)
 
+    tpx = 0.75 * FINE
     label = f"{total} CONTRIBUTION{'S' if total != 1 else ''} IN THE LAST YEAR"
-    wlab = text_width(label)
-    lr, _ = text_rects(label, W - 8 - wlab, 4.5, ACCENT)
-    # month axis: a tick at each 1st of the month and its abbreviation, on the dark band below the hills
+    wlab = text_width(label, tpx)
+    lr, _ = text_rects(label, (W - 8) * FINE - wlab, 4.5 * FINE, ACCENT, px=tpx)
     end = end or dt.date.today()
     last_right = -99
     for x, name in month_ticks(end):
         wm = text_width(name, 0.75)
         if x < 12 or x + wm > W - 12 or x < last_right + 3:
             continue
-        lr.append((round(x - 0.5), 53, 1, 1.5, TICK))
-        r, _ = text_rects(name, x - 0.5, 55.4, AXIS, px=0.75)
+        lr.append((round(x * FINE), int(53 * FINE), 2, int(1.4 * FINE), TICK))
+        r, _ = text_rects(name, x * FINE, 55.2 * FINE, AXIS, px=tpx)
         lr += r
         last_right = x + wm
     by_col = {}
-    for x, y, w, h, c in lr:                    # one compact path per colour
+    for x, y, w, h, c in lr:
         by_col.setdefault(c, []).append(f"M{x:g} {y:g}h{w:g}v{h:g}h-{w:g}z")
     label_svg = "".join(f'<path fill="{hexc(c)}" d="{"".join(d)}"/>' for c, d in by_col.items())
 
@@ -508,18 +556,19 @@ def render(weeks, total, end=None, fade=PAGE, seed=7, kip=True):
 <linearGradient id="fb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{f}"/><stop offset="1" stop-color="{f}" stop-opacity="0"/></linearGradient>
 <linearGradient id="fl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{f}"/><stop offset="1" stop-color="{f}" stop-opacity="0"/></linearGradient>
 <linearGradient id="fr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="{f}"/><stop offset="1" stop-color="{f}" stop-opacity="0"/></linearGradient>
-<clipPath id="cv"><rect width="{W}" height="{H}"/></clipPath></defs>"""
-    rise = ('<animateTransform attributeName="transform" type="translate" values="0 24;0 0" dur="1.2s" '
+<clipPath id="cv"><rect width="{FW}" height="{FH}"/></clipPath></defs>"""
+    rise = (f'<animateTransform attributeName="transform" type="translate" values="0 {24 * FINE};0 0" dur="1.2s" '
             'calcMode="spline" keySplines="0.2 0.7 0.3 1" keyTimes="0;1" fill="freeze"/>')
-    fades = (f'<g shape-rendering="auto"><rect width="{W}" height="10" fill="url(#ft)"/>'
-             f'<rect y="{H - 8}" width="{W}" height="8" fill="url(#fb)"/>'
-             f'<rect width="11" height="{H}" fill="url(#fl)"/><rect x="{W - 11}" width="11" height="{H}" fill="url(#fr)"/></g>')
+    fades = (f'<g shape-rendering="auto"><rect width="{FW}" height="{10 * FINE}" fill="url(#ft)"/>'
+             f'<rect y="{FH - 8 * FINE}" width="{FW}" height="{8 * FINE}" fill="url(#fb)"/>'
+             f'<rect width="{11 * FINE}" height="{FH}" fill="url(#fl)"/>'
+             f'<rect x="{FW - 11 * FINE}" width="{11 * FINE}" height="{FH}" fill="url(#fr)"/></g>')
     title = f"Contribution mountains: {total} contributions in the last year, one peak per week, labelled by month."
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W * S}" height="{H * S}" '
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FW} {FH}" width="{FW}" height="{FH}" '
            f'shape-rendering="crispEdges" role="img" aria-label="{title}"><title>{title}</title>{defs}'
            f'<g clip-path="url(#cv)">'
            + sky.svg() + "<g>" + "".join(star_static) + "".join(star_tw) + "</g>"
-           + "<g>" + rise + peaks.svg()[3:-4] + "</g>"   # peaks rise in once on load
+           + "<g>" + rise + peaks.svg()[3:-4] + "</g>"
            + front.svg()
            + (kip_svg(surf, summit_cx) if kip and kip_sprites else "")
            + fades + label_svg + "</g></svg>")
