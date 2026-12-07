@@ -1,0 +1,77 @@
+# Generates the night-themed contribution mountains + snake (dark and light) and
+# publishes them to an `output` branch of camoleary17/camoleary17.
+# README embeds them from:
+#   https://raw.githubusercontent.com/camoleary17/camoleary17/output/<file>.svg
+#
+# One-time setup after publishing the README repo:
+#   1. Repo > Settings > Actions > General > Workflow permissions: "Read and write".
+#   2. Actions tab > "Generate profile graphs" > Run workflow (first run creates the `output` branch).
+# After that it refreshes itself daily.
+name: Generate profile graphs
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # daily, 11:00 UTC (3 AM Pacific)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/snake.yml", "scripts/mountains.py", "scripts/kip_sprites.py", "scripts/calendar_labels.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-graphs
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      # Contribution mountains: scripts/mountains.py (Python stdlib only, no installs).
+      # Each week of the last year is a granite peak, taller with more contributions,
+      # under a simple night sky (moon, a handful of stars) matching the footer art.
+      # Kip (climb-buddy goat, frames in scripts/kip_sprites.py) grazes and climbs the real
+      # peaks; add --no-kip to leave him out. A month axis (JAN..DEC) sits under the hills,
+      # aligned to the week each month starts. GITHUB_TOKEN is only used to read
+      # the public contribution calendar via GraphQL.
+      - name: Contribution mountains (dark)
+        run: python3 scripts/mountains.py --out dist/contrib-mountains-dark.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Contribution mountains (light)
+        run: python3 scripts/mountains.py --fade ffffff --out dist/contrib-mountains-light.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Contribution snake (Platane/snk). Calmer night palette: dark-sky empty cells,
+      # muted forest and granite steps, softer green snake.
+      - name: Snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-dark.svg?color_snake=#6fae4a&color_dots=#151c2b,#1c3030,#2a4550,#3d566c,#5c738c&color_dot_border=#ffffff06
+            dist/snake-light.svg?color_snake=#4f8f2a&color_dots=#e6e9f0,#c5d4c8,#9bb0a4,#7a8aa0,#536278&color_dot_border=#1b1f230a
+
+      # Trim blank margins around the snake so spacing stays even (see crop_svgs.py).
+      - name: Trim SVG margins
+        run: python3 crop_svgs.py dist/snake-dark.svg dist/snake-light.svg
+
+      # Platane/snk draws a bare grid. This adds month names, Mon/Wed/Fri and a Less..More
+      # legend so it reads as a contribution calendar (the snake animation is untouched).
+      # If snk's SVG layout ever changes, the script skips the file instead of failing.
+      - name: Add calendar labels
+        run: python3 scripts/calendar_labels.py dist/snake-dark.svg dist/snake-light.svg
+
+      - name: Publish to output branch
+        uses: crazy-max/ghaction-github-pages@v4.2.0
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
