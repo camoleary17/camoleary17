@@ -84,7 +84,7 @@
 </div>
 
 <p align="center">
-  <picture><img src="https://skillicons.dev/icons?i=vercel,github,neon,git,vscode,arduino&theme=dark" alt="Vercel, GitHub, Neon, Git, VS Code, Arduino" /></picture>
+  <picture><img src="assets/web-dev.svg" alt="Vercel, GitHub, Neon, Git, VS Code, Arduino" /></picture>
 </p>
 
 <div align="center">
